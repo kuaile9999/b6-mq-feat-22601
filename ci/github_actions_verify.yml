@@ -1,0 +1,21 @@
+# Template GitHub Actions workflow — copy to .github/workflows/verify.yml to enable automated CI.
+name: Verify BrokerStream Harbor Package
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify checksums
+        run: sha256sum -c SHA256SUMS.txt
+      - name: Build and verify inside python:3.11.11-slim Docker container
+        run: bash ci/verify_docker.sh
+      - name: Run 12-mutant validation and anti-cheat audit
+        run: |
+          python3 -B audit/run_mutation_tests.py
+          python3 -B audit/verify_anticheat.py

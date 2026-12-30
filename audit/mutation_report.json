@@ -1,0 +1,156 @@
+{
+  "total": 12,
+  "killed": 12,
+  "kill_rate_pct": 100.0,
+  "mutants": [
+    {
+      "id": "M01",
+      "file": "retry_router.py",
+      "description": "early retry visibility bypass",
+      "killed": true,
+      "failures": 3,
+      "errors": 0,
+      "killed_by": [
+        "test_12_poll_due_retries_respects_exact_utc_boundary",
+        "test_14_poll_due_retries_preserves_headers_and_adds_lineage",
+        "test_15_poll_due_retries_never_dispatches_twice"
+      ]
+    },
+    {
+      "id": "M02",
+      "file": "retry_router.py",
+      "description": "skip max_attempts DLQ escalation",
+      "killed": true,
+      "failures": 2,
+      "errors": 0,
+      "killed_by": [
+        "test_13_schedule_retry_escalates_to_dlq_when_exceeding_max_attempts",
+        "test_40_end_to_end_four_feature_coupled_workflow"
+      ]
+    },
+    {
+      "id": "M03",
+      "file": "retry_router.py",
+      "description": "wrong exponential backoff cap",
+      "killed": true,
+      "failures": 1,
+      "errors": 0,
+      "killed_by": [
+        "test_09_compute_backoff_exponential_and_cap"
+      ]
+    },
+    {
+      "id": "M04",
+      "file": "compaction_log.py",
+      "description": "resurrect older value over tombstone",
+      "killed": true,
+      "failures": 5,
+      "errors": 0,
+      "killed_by": [
+        "test_17_compaction_keeps_latest_value_per_key_in_order",
+        "test_18_compaction_purges_expired_tombstone_without_resurrecting_old_value",
+        "test_20_compaction_protects_active_head_window",
+        "test_21_compaction_is_idempotent_on_second_pass",
+        "test_40_end_to_end_four_feature_coupled_workflow"
+      ]
+    },
+    {
+      "id": "M05",
+      "file": "compaction_log.py",
+      "description": "drop keyless messages during compaction",
+      "killed": true,
+      "failures": 4,
+      "errors": 0,
+      "killed_by": [
+        "test_17_compaction_keeps_latest_value_per_key_in_order",
+        "test_18_compaction_purges_expired_tombstone_without_resurrecting_old_value",
+        "test_19_compaction_always_preserves_keyless_records",
+        "test_21_compaction_is_idempotent_on_second_pass"
+      ]
+    },
+    {
+      "id": "M06",
+      "file": "compaction_log.py",
+      "description": "compact active head window",
+      "killed": true,
+      "failures": 1,
+      "errors": 0,
+      "killed_by": [
+        "test_20_compaction_protects_active_head_window"
+      ]
+    },
+    {
+      "id": "M07",
+      "file": "producer_fence.py",
+      "description": "zombie producer epoch accepted",
+      "killed": true,
+      "failures": 0,
+      "errors": 2,
+      "killed_by": [
+        "test_26_stale_zombie_producer_epoch_rejected",
+        "test_40_end_to_end_four_feature_coupled_workflow"
+      ]
+    },
+    {
+      "id": "M08",
+      "file": "producer_fence.py",
+      "description": "duplicate idempotent seq published twice",
+      "killed": true,
+      "failures": 0,
+      "errors": 1,
+      "killed_by": [
+        "test_28_idempotent_duplicate_seq_returns_existing_without_duplicating"
+      ]
+    },
+    {
+      "id": "M09",
+      "file": "producer_fence.py",
+      "description": "partial batch commit leak",
+      "killed": true,
+      "failures": 1,
+      "errors": 0,
+      "killed_by": [
+        "test_32_commit_producer_batch_mid_failure_rolls_back_all"
+      ]
+    },
+    {
+      "id": "M10",
+      "file": "dlq_replay.py",
+      "description": "non-idempotent replay_key double publish",
+      "killed": true,
+      "failures": 0,
+      "errors": 2,
+      "killed_by": [
+        "test_36_replay_dlq_idempotent_replay_key_no_duplicate_publish",
+        "test_40_end_to_end_four_feature_coupled_workflow"
+      ]
+    },
+    {
+      "id": "M11",
+      "file": "dlq_replay.py",
+      "description": "truncate original DLQ headers",
+      "killed": true,
+      "failures": 0,
+      "errors": 2,
+      "killed_by": [
+        "test_38_replay_dlq_preserves_original_headers_with_lineage",
+        "test_40_end_to_end_four_feature_coupled_workflow"
+      ]
+    },
+    {
+      "id": "M12",
+      "file": "broker_db.py",
+      "description": "UTC offset skew",
+      "killed": true,
+      "failures": 5,
+      "errors": 0,
+      "killed_by": [
+        "test_10_normalize_utc_and_add_seconds_rejects_naive",
+        "test_11_schedule_retry_uses_utc_visibility",
+        "test_12_poll_due_retries_respects_exact_utc_boundary",
+        "test_14_poll_due_retries_preserves_headers_and_adds_lineage",
+        "test_15_poll_due_retries_never_dispatches_twice"
+      ]
+    }
+  ]
+}

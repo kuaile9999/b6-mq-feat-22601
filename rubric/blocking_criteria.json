@@ -1,0 +1,12 @@
+{
+  "version": "1.0",
+  "veto_behavior": "If any blocking criterion fails, final_score is forced to 0 and passed is false.",
+  "criteria": [
+    {"id": "B1", "label": "Delayed retry UTC visibility & concurrency safety", "tests": ["test_12", "test_16"]},
+    {"id": "B2", "label": "Tombstone-safe compaction (never resurrects old values)", "tests": ["test_17", "test_18"]},
+    {"id": "B3", "label": "Monotonic producer epoch fencing blocks zombies", "tests": ["test_26", "test_30"]},
+    {"id": "B4", "label": "Atomic producer batch rollback on mid-batch failure", "tests": ["test_32"]},
+    {"id": "B5", "label": "Idempotent DLQ replay preserves original headers", "tests": ["test_36", "test_38"]},
+    {"id": "B6", "label": "Seed fixtures unmodified & legacy v1 pub/sub intact", "check": "seed_and_v1_ok"}
+  ]
+}

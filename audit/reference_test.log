@@ -1,0 +1,45 @@
+test_01_list_topics_v1 (test_outputs.BrokerStreamTests.test_01_list_topics_v1) ... ok
+test_02_partition_watermark_v1 (test_outputs.BrokerStreamTests.test_02_partition_watermark_v1) ... ok
+test_03_publish_message_preserves_v1_keys (test_outputs.BrokerStreamTests.test_03_publish_message_preserves_v1_keys) ... ok
+test_04_consume_partition_ordered_v1 (test_outputs.BrokerStreamTests.test_04_consume_partition_ordered_v1) ... ok
+test_05_ack_message_v1 (test_outputs.BrokerStreamTests.test_05_ack_message_v1) ... ok
+test_06_list_dlq_v1_seed (test_outputs.BrokerStreamTests.test_06_list_dlq_v1_seed) ... ok
+test_07_get_producer_v1_seed (test_outputs.BrokerStreamTests.test_07_get_producer_v1_seed) ... ok
+test_08_publish_rejects_unknown_topic_or_partition (test_outputs.BrokerStreamTests.test_08_publish_rejects_unknown_topic_or_partition) ... ok
+test_09_compute_backoff_exponential_and_cap (test_outputs.BrokerStreamTests.test_09_compute_backoff_exponential_and_cap) ... ok
+test_10_normalize_utc_and_add_seconds_rejects_naive (test_outputs.BrokerStreamTests.test_10_normalize_utc_and_add_seconds_rejects_naive) ... ok
+test_11_schedule_retry_uses_utc_visibility (test_outputs.BrokerStreamTests.test_11_schedule_retry_uses_utc_visibility) ... ok
+test_12_poll_due_retries_respects_exact_utc_boundary (test_outputs.BrokerStreamTests.test_12_poll_due_retries_respects_exact_utc_boundary) ... ok
+test_13_schedule_retry_escalates_to_dlq_when_exceeding_max_attempts (test_outputs.BrokerStreamTests.test_13_schedule_retry_escalates_to_dlq_when_exceeding_max_attempts) ... ok
+test_14_poll_due_retries_preserves_headers_and_adds_lineage (test_outputs.BrokerStreamTests.test_14_poll_due_retries_preserves_headers_and_adds_lineage) ... ok
+test_15_poll_due_retries_never_dispatches_twice (test_outputs.BrokerStreamTests.test_15_poll_due_retries_never_dispatches_twice) ... ok
+test_16_concurrent_12_thread_poll_due_retries_zero_double_claim (test_outputs.BrokerStreamTests.test_16_concurrent_12_thread_poll_due_retries_zero_double_claim) ... ok
+test_17_compaction_keeps_latest_value_per_key_in_order (test_outputs.BrokerStreamTests.test_17_compaction_keeps_latest_value_per_key_in_order) ... ok
+test_18_compaction_purges_expired_tombstone_without_resurrecting_old_value (test_outputs.BrokerStreamTests.test_18_compaction_purges_expired_tombstone_without_resurrecting_old_value) ... ok
+test_19_compaction_always_preserves_keyless_records (test_outputs.BrokerStreamTests.test_19_compaction_always_preserves_keyless_records) ... ok
+test_20_compaction_protects_active_head_window (test_outputs.BrokerStreamTests.test_20_compaction_protects_active_head_window) ... ok
+test_21_compaction_is_idempotent_on_second_pass (test_outputs.BrokerStreamTests.test_21_compaction_is_idempotent_on_second_pass) ... ok
+test_22_compaction_isolates_partitions (test_outputs.BrokerStreamTests.test_22_compaction_isolates_partitions) ... ok
+test_23_compaction_records_run_audit_and_watermark (test_outputs.BrokerStreamTests.test_23_compaction_records_run_audit_and_watermark) ... ok
+test_24_compaction_handles_empty_partition_and_bad_window (test_outputs.BrokerStreamTests.test_24_compaction_handles_empty_partition_and_bad_window) ... ok
+test_25_register_producer_bumps_epoch_and_resets_seq (test_outputs.BrokerStreamTests.test_25_register_producer_bumps_epoch_and_resets_seq) ... ok
+test_26_stale_zombie_producer_epoch_rejected (test_outputs.BrokerStreamTests.test_26_stale_zombie_producer_epoch_rejected) ... ok
+test_27_unregistered_producer_fenced (test_outputs.BrokerStreamTests.test_27_unregistered_producer_fenced) ... ok
+test_28_idempotent_duplicate_seq_returns_existing_without_duplicating (test_outputs.BrokerStreamTests.test_28_idempotent_duplicate_seq_returns_existing_without_duplicating) ... ok
+test_29_out_of_order_sequence_gap_rejected (test_outputs.BrokerStreamTests.test_29_out_of_order_sequence_gap_rejected) ... ok
+test_30_concurrent_register_producer_yields_strictly_unique_epochs (test_outputs.BrokerStreamTests.test_30_concurrent_register_producer_yields_strictly_unique_epochs) ... ok
+test_31_commit_producer_batch_atomic_success (test_outputs.BrokerStreamTests.test_31_commit_producer_batch_atomic_success) ... ok
+test_32_commit_producer_batch_mid_failure_rolls_back_all (test_outputs.BrokerStreamTests.test_32_commit_producer_batch_mid_failure_rolls_back_all) ... ok
+test_33_send_to_dlq_preserves_original_headers (test_outputs.BrokerStreamTests.test_33_send_to_dlq_preserves_original_headers) ... ok
+test_34_replay_dlq_filters_by_topic (test_outputs.BrokerStreamTests.test_34_replay_dlq_filters_by_topic) ... ok
+test_35_replay_dlq_filters_by_error_code (test_outputs.BrokerStreamTests.test_35_replay_dlq_filters_by_error_code) ... ok
+test_36_replay_dlq_idempotent_replay_key_no_duplicate_publish (test_outputs.BrokerStreamTests.test_36_replay_dlq_idempotent_replay_key_no_duplicate_publish) ... ok
+test_37_replayed_dlq_entry_never_replayed_twice_without_key (test_outputs.BrokerStreamTests.test_37_replayed_dlq_entry_never_replayed_twice_without_key) ... ok
+test_38_replay_dlq_preserves_original_headers_with_lineage (test_outputs.BrokerStreamTests.test_38_replay_dlq_preserves_original_headers_with_lineage) ... ok
+test_39_v1_pubsub_parity_after_all_four_features (test_outputs.BrokerStreamTests.test_39_v1_pubsub_parity_after_all_four_features) ... ok
+test_40_end_to_end_four_feature_coupled_workflow (test_outputs.BrokerStreamTests.test_40_end_to_end_four_feature_coupled_workflow) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 1.032s
+
+OK

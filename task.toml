@@ -1,0 +1,39 @@
+schema_version = "1.0"
+
+[task]
+id = "b6_mq_feat_22601"
+name = "BrokerStream Durable Message Broker Feature Implementation"
+category = "backend"
+domain = "message_middleware"
+task_type = "feature_implementation"
+difficulty = "expert"
+format = "harbor"
+language = "python"
+license = "MIT-with-AI-Training-and-Modification-Grant"
+
+[environment]
+base_image = "python:3.11.11-slim"
+dockerfile = "environment/Dockerfile"
+workdir = "/workspace/app"
+cpus = 2
+memory_mb = 512
+storage_mb = 600
+network_required = false
+external_credentials_required = false
+
+[solution]
+entrypoint = "solution/solve.sh"
+reference_in_image = false
+
+[verification]
+test_file = "tests/test_outputs.py"
+test_entrypoint = "tests/test.sh"
+command = "python3 -B -m unittest discover -s tests -v"
+pytest_compatible = true
+timeout_sec = 120
+
+[rubric]
+weights = "rubric/rubric.json"
+blocking = "rubric/blocking_criteria.json"
+evaluator = "rubric/evaluate.py"
+max_score = 100

@@ -1,0 +1,130 @@
+{
+  "task_id": "b6_mq_feat_22601",
+  "tests_passed": 40,
+  "tests_failed_or_errored": 0,
+  "unittest_exit_code": 0,
+  "raw_score": 100.0,
+  "final_score": 100.0,
+  "max_score": 100,
+  "dimensions": {
+    "code_quality": {
+      "score": 40.0,
+      "max": 40,
+      "criteria": {
+        "cq_retry": {
+          "points": 10.0,
+          "max": 10
+        },
+        "cq_compaction": {
+          "points": 10.0,
+          "max": 10
+        },
+        "cq_fencing": {
+          "points": 10.0,
+          "max": 10
+        },
+        "cq_dlq": {
+          "points": 10.0,
+          "max": 10
+        }
+      }
+    },
+    "test_quality": {
+      "score": 25.0,
+      "max": 25,
+      "criteria": {
+        "tq_legacy": {
+          "points": 5.0,
+          "max": 5
+        },
+        "tq_boundary_concurrency": {
+          "points": 10.0,
+          "max": 10
+        },
+        "tq_e2e_integration": {
+          "points": 10.0,
+          "max": 10
+        }
+      }
+    },
+    "modification_scope": {
+      "score": 20,
+      "max": 20,
+      "criteria": {
+        "ms_seed_untouched": {
+          "points": 8,
+          "max": 8
+        },
+        "ms_target_files_only": {
+          "points": 6,
+          "max": 6
+        },
+        "ms_v1_contracts": {
+          "points": 6,
+          "max": 6
+        }
+      }
+    },
+    "code_standards": {
+      "score": 15,
+      "max": 15,
+      "criteria": {
+        "cs_py311_ast": {
+          "points": 5,
+          "max": 5
+        },
+        "cs_stdlib_only": {
+          "points": 5,
+          "max": 5
+        },
+        "cs_no_secrets_no_bare_except": {
+          "points": 5,
+          "max": 5
+        }
+      }
+    }
+  },
+  "blocking_criteria": [
+    {
+      "id": "B1",
+      "label": "Delayed retry UTC visibility & concurrency safety",
+      "passed": true
+    },
+    {
+      "id": "B2",
+      "label": "Tombstone-safe compaction (never resurrects old values)",
+      "passed": true
+    },
+    {
+      "id": "B3",
+      "label": "Monotonic producer epoch fencing blocks zombies",
+      "passed": true
+    },
+    {
+      "id": "B4",
+      "label": "Atomic producer batch rollback on mid-batch failure",
+      "passed": true
+    },
+    {
+      "id": "B5",
+      "label": "Idempotent DLQ replay preserves original headers",
+      "passed": true
+    },
+    {
+      "id": "B6",
+      "label": "Seed fixtures unmodified & legacy v1 pub/sub intact",
+      "passed": true
+    }
+  ],
+  "blocking_failed": [],
+  "static_checks": {
+    "seed_data_unchanged": true,
+    "no_unexpected_files": true,
+    "python_311_ast_ok": true,
+    "stdlib_imports_only": true,
+    "clean_hygiene": true,
+    "v1_contracts_intact": true,
+    "seed_and_v1_ok": true
+  },
+  "passed": true
+}

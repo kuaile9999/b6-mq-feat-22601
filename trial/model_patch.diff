@@ -1,0 +1,738 @@
+--- a/app/broker_db.py
++++ b/app/broker_db.py
+@@ -1,6 +1,8 @@
+-"""Baseline v1 SQLite database helpers (non-reentrant tx, unnormalized UTC)."""
++"""SQLite database helpers with savepoint-reentrant transactions and strict UTC."""
+ from contextlib import contextmanager
++from datetime import datetime, timedelta, timezone
+ import sqlite3
++import threading
+ 
+ SCHEMA_SQL = """
+ CREATE TABLE IF NOT EXISTS topics (
+@@ -100,15 +102,50 @@
+     conn.executescript(SCHEMA_SQL)
+ 
+ 
++_tx_local = threading.local()
++
++
++def _tx_depths():
++    depths = getattr(_tx_local, "depths", None)
++    if depths is None:
++        depths = {}
++        _tx_local.depths = depths
++    return depths
++
++
+ @contextmanager
+ def transaction(conn):
+-    conn.execute("BEGIN")
++    depths = _tx_depths()
++    key = id(conn)
++    depth = depths.get(key, 0)
++    use_savepoint = conn.in_transaction or depth > 0
++    sp_name = f"sp_{depth + 1}" if use_savepoint else None
++
++    if use_savepoint:
++        conn.execute(f"SAVEPOINT {sp_name}")
++    else:
++        conn.execute("BEGIN IMMEDIATE")
++    depths[key] = depth + 1
++
+     try:
+         yield conn
+-        conn.execute("COMMIT")
+     except Exception:
+-        conn.execute("ROLLBACK")
++        if use_savepoint:
++            conn.execute(f"ROLLBACK TO SAVEPOINT {sp_name}")
++            conn.execute(f"RELEASE SAVEPOINT {sp_name}")
++        elif conn.in_transaction:
++            conn.execute("ROLLBACK")
+         raise
++    else:
++        if use_savepoint:
++            conn.execute(f"RELEASE SAVEPOINT {sp_name}")
++        elif conn.in_transaction:
++            conn.execute("COMMIT")
++    finally:
++        if depth == 0:
++            depths.pop(key, None)
++        else:
++            depths[key] = depth
+ 
+ 
+ def is_strict_int(value):
+@@ -116,9 +153,25 @@
+ 
+ 
+ def normalize_utc(ts_str):
+-    """Baseline v1 leaves timestamps unnormalized (buggy)."""
+-    return str(ts_str).strip()
++    if not isinstance(ts_str, str):
++        raise ValueError("timestamp must be a non-empty ISO-8601 string")
++    raw = ts_str.strip()
++    if not raw:
++        raise ValueError("timestamp must be a non-empty ISO-8601 string")
++    if raw.endswith(("Z", "z")):
++        raw = raw[:-1] + "+00:00"
++    try:
++        dt = datetime.fromisoformat(raw)
++    except ValueError as exc:
++        raise ValueError(f"invalid ISO-8601 timestamp: {ts_str!r}") from exc
++    if dt.tzinfo is None or dt.utcoffset() is None:
++        raise ValueError(f"timestamp must include timezone offset: {ts_str!r}")
++    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+ 
+ 
+ def add_seconds_utc(ts_str, seconds):
+-    raise NotImplementedError("add_seconds_utc not implemented in baseline")
++    base_utc = normalize_utc(ts_str)
++    if not is_strict_int(seconds) or seconds < 0:
++        raise ValueError(f"seconds must be a non-negative integer, got {seconds!r}")
++    dt = datetime.fromisoformat(base_utc[:-1] + "+00:00") + timedelta(seconds=seconds)
++    return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+--- a/app/compaction_log.py
++++ b/app/compaction_log.py
+@@ -1,4 +1,5 @@
+-"""Baseline stub for Feature 2: Key-ordered tombstone-safe log compaction."""
++"""Feature 2: Key-ordered tombstone-safe log compaction."""
++from .broker_db import is_strict_int, normalize_utc, transaction
+ 
+ 
+ def compact_partition(
+@@ -9,4 +10,117 @@
+     tombstone_retention_before_utc=None,
+     as_of_utc="2026-06-05T00:00:00Z",
+ ):
+-    raise NotImplementedError("Feature 2: compact_partition not implemented in baseline")
++    if not is_strict_int(active_head_window) or active_head_window < 0:
++        raise ValueError(
++            f"active_head_window must be a strict int >= 0, got {active_head_window!r}"
++        )
++    as_of_norm = normalize_utc(as_of_utc)
++    retention_norm = (
++        normalize_utc(tombstone_retention_before_utc)
++        if tombstone_retention_before_utc is not None
++        else None
++    )
++
++    with transaction(conn):
++        trow = conn.execute(
++            "SELECT partition_count FROM topics WHERE topic = ?", (topic,)
++        ).fetchone()
++        if trow is None:
++            raise ValueError(f"topic not found: {topic}")
++        if not (is_strict_int(partition_id) and 0 <= partition_id < int(trow["partition_count"])):
++            raise ValueError(f"invalid partition_id {partition_id} for topic {topic}")
++
++        rows = conn.execute(
++            """SELECT msg_id, offset, msg_key, is_tombstone, created_at_utc
++               FROM messages
++               WHERE topic = ? AND partition_id = ?
++               ORDER BY offset ASC""",
++            (topic, partition_id),
++        ).fetchall()
++
++        if not rows:
++            summary = {
++                "topic": topic,
++                "partition_id": partition_id,
++                "retained_count": 0,
++                "removed_count": 0,
++                "purged_tombstones": 0,
++                "kept_tombstones": 0,
++                "high_watermark": 0,
++            }
++            conn.execute(
++                """INSERT INTO compaction_runs (
++                    topic, partition_id, retained_count, removed_count,
++                    purged_tombstones, kept_tombstones, high_watermark, compacted_at_utc
++                ) VALUES (?, ?, 0, 0, 0, 0, 0, ?)""",
++                (topic, partition_id, as_of_norm),
++            )
++            return summary
++
++        max_offset = int(rows[-1]["offset"])
++        high_watermark = max_offset + 1
++        if active_head_window > 0:
++            active_cutoff_offset = max_offset - active_head_window
++            eligible = [r for r in rows if int(r["offset"]) <= active_cutoff_offset]
++            active_tail_count = len(rows) - len(eligible)
++        else:
++            eligible = rows
++            active_tail_count = 0
++
++        # rows are ordered by offset ASC, so the last seen row per key is the highest offset.
++        latest_by_key = {}
++        for r in eligible:
++            key = r["msg_key"]
++            if key is not None:
++                latest_by_key[key] = r["msg_id"]
++
++        to_remove = []
++        retained_count = active_tail_count
++        purged_tombstones = 0
++        kept_tombstones = 0
++
++        for r in eligible:
++            key = r["msg_key"]
++            if key is None:
++                retained_count += 1
++            elif latest_by_key[key] != r["msg_id"]:
++                to_remove.append((r["msg_id"],))
++            elif int(r["is_tombstone"]) == 1:
++                if retention_norm is not None and normalize_utc(r["created_at_utc"]) < retention_norm:
++                    to_remove.append((r["msg_id"],))
++                    purged_tombstones += 1
++                else:
++                    retained_count += 1
++                    kept_tombstones += 1
++            else:
++                retained_count += 1
++
++        if to_remove:
++            conn.executemany("DELETE FROM messages WHERE msg_id = ?", to_remove)
++
++        removed_count = len(to_remove)
++        conn.execute(
++            """INSERT INTO compaction_runs (
++                topic, partition_id, retained_count, removed_count,
++                purged_tombstones, kept_tombstones, high_watermark, compacted_at_utc
++            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
++            (
++                topic,
++                partition_id,
++                retained_count,
++                removed_count,
++                purged_tombstones,
++                kept_tombstones,
++                high_watermark,
++                as_of_norm,
++            ),
++        )
++        return {
++            "topic": topic,
++            "partition_id": partition_id,
++            "retained_count": retained_count,
++            "removed_count": removed_count,
++            "purged_tombstones": purged_tombstones,
++            "kept_tombstones": kept_tombstones,
++            "high_watermark": high_watermark,
++        }
+--- a/app/dlq_replay.py
++++ b/app/dlq_replay.py
+@@ -1,5 +1,15 @@
+-"""Baseline stub for Feature 4: Selective idempotent DLQ replay."""
++"""Feature 4: Selective idempotent DLQ replay."""
+ import json
++import uuid
++
++from . import pub_sub
++from .broker_db import is_strict_int, normalize_utc, transaction
++
++
++def _row_to_dlq(row):
++    d = dict(row)
++    d["headers"] = json.loads(d.pop("headers_json") or "{}")
++    return d
+ 
+ 
+ def list_dlq(conn, topic=None, error_code=None, status=None):
+@@ -17,16 +27,43 @@
+     if clauses:
+         sql += " WHERE " + " AND ".join(clauses)
+     sql += " ORDER BY dlq_id ASC"
+-    out = []
+-    for r in conn.execute(sql, params).fetchall():
+-        d = dict(r)
+-        d["headers"] = json.loads(d.pop("headers_json") or "{}")
+-        out.append(d)
+-    return out
++    return [_row_to_dlq(r) for r in conn.execute(sql, params).fetchall()]
+ 
+ 
+ def send_to_dlq(conn, msg_id, error_code, error_detail, as_of_utc):
+-    raise NotImplementedError("Feature 4: send_to_dlq not implemented in baseline")
++    as_of_norm = normalize_utc(as_of_utc)
++    if not isinstance(error_code, str) or not error_code.strip():
++        raise ValueError("error_code must be a non-empty string")
++
++    with transaction(conn):
++        msg = conn.execute("SELECT * FROM messages WHERE msg_id = ?", (msg_id,)).fetchone()
++        if msg is None:
++            raise ValueError(f"message not found: {msg_id}")
++
++        headers = json.loads(msg["headers_json"] or "{}")
++        headers_json = json.dumps(headers, sort_keys=True)
++        dlq_id = f"DLQ-{msg_id}-{uuid.uuid4().hex[:8]}"
++        conn.execute(
++            """INSERT INTO dlq_entries (
++                dlq_id, msg_id, topic, partition_id, msg_key, payload, headers_json,
++                error_code, error_detail, status, replay_count, quarantined_at_utc, replayed_at_utc
++            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'quarantined', 0, ?, NULL)""",
++            (
++                dlq_id,
++                msg["msg_id"],
++                msg["topic"],
++                msg["partition_id"],
++                msg["msg_key"],
++                msg["payload"],
++                headers_json,
++                error_code,
++                error_detail,
++                as_of_norm,
++            ),
++        )
++        conn.execute("UPDATE messages SET status = 'dead_lettered' WHERE msg_id = ?", (msg_id,))
++        entry = conn.execute("SELECT * FROM dlq_entries WHERE dlq_id = ?", (dlq_id,)).fetchone()
++        return _row_to_dlq(entry)
+ 
+ 
+ def replay_dlq(
+@@ -37,4 +74,83 @@
+     replay_key=None,
+     as_of_utc="2026-06-05T00:00:00Z",
+ ):
+-    raise NotImplementedError("Feature 4: replay_dlq not implemented in baseline")
++    as_of_norm = normalize_utc(as_of_utc)
++    if not is_strict_int(limit) or limit <= 0:
++        raise ValueError(f"limit must be a strict int > 0, got {limit!r}")
++
++    with transaction(conn):
++        if replay_key is not None:
++            prior = conn.execute(
++                "SELECT * FROM dlq_replay_runs WHERE replay_key = ?", (replay_key,)
++            ).fetchone()
++            if prior is not None:
++                return {
++                    "replayed_dlq_ids": json.loads(prior["replayed_dlq_ids_json"]),
++                    "new_msg_ids": json.loads(prior["new_msg_ids_json"]),
++                    "count": int(prior["count"]),
++                    "replay_key": replay_key,
++                    "idempotent_hit": True,
++                    "as_of_utc": prior["replayed_at_utc"],
++                }
++
++        clauses = ["status = 'quarantined'"]
++        params = []
++        if topic is not None:
++            clauses.append("topic = ?")
++            params.append(topic)
++        if error_code is not None:
++            clauses.append("error_code = ?")
++            params.append(error_code)
++        params.append(limit)
++        sql = f"SELECT * FROM dlq_entries WHERE {' AND '.join(clauses)} ORDER BY dlq_id ASC LIMIT ?"
++        entries = conn.execute(sql, params).fetchall()
++
++        replayed_ids = []
++        new_msg_ids = []
++        for entry in entries:
++            headers = dict(json.loads(entry["headers_json"] or "{}"))
++            new_replay_count = int(entry["replay_count"]) + 1
++            headers["x-dlq-replayed-from"] = entry["dlq_id"]
++            headers["x-dlq-error-code"] = entry["error_code"]
++            headers["x-replay-count"] = new_replay_count
++
++            new_msg = pub_sub.publish_message(
++                conn,
++                entry["topic"],
++                entry["partition_id"],
++                entry["msg_key"],
++                entry["payload"],
++                headers=headers,
++                created_at_utc=as_of_norm,
++            )
++            conn.execute(
++                """UPDATE dlq_entries
++                   SET status = 'replayed', replay_count = ?, replayed_at_utc = ?
++                   WHERE dlq_id = ?""",
++                (new_replay_count, as_of_norm, entry["dlq_id"]),
++            )
++            replayed_ids.append(entry["dlq_id"])
++            new_msg_ids.append(new_msg["msg_id"])
++
++        count = len(replayed_ids)
++        if replay_key is not None:
++            conn.execute(
++                """INSERT INTO dlq_replay_runs (
++                    replay_key, replayed_dlq_ids_json, new_msg_ids_json, count, replayed_at_utc
++                ) VALUES (?, ?, ?, ?, ?)""",
++                (
++                    replay_key,
++                    json.dumps(replayed_ids),
++                    json.dumps(new_msg_ids),
++                    count,
++                    as_of_norm,
++                ),
++            )
++        return {
++            "replayed_dlq_ids": replayed_ids,
++            "new_msg_ids": new_msg_ids,
++            "count": count,
++            "replay_key": replay_key,
++            "idempotent_hit": False,
++            "as_of_utc": as_of_norm,
++        }
+--- a/app/producer_fence.py
++++ b/app/producer_fence.py
+@@ -1,4 +1,6 @@
+-"""Baseline stub for Feature 3: Monotonic producer epoch fencing."""
++"""Feature 3: Monotonic producer epoch fencing & atomic batches."""
++from . import pub_sub
++from .broker_db import is_strict_int, normalize_utc, transaction
+ 
+ 
+ class ProducerFencedError(ValueError):
+@@ -11,7 +13,25 @@
+ 
+ 
+ def register_producer(conn, producer_id, as_of_utc):
+-    raise NotImplementedError("Feature 3: register_producer not implemented in baseline")
++    if not isinstance(producer_id, str) or not producer_id.strip():
++        raise ValueError("producer_id must be a non-empty string")
++    as_of_norm = normalize_utc(as_of_utc)
++
++    with transaction(conn):
++        existing = conn.execute(
++            "SELECT epoch FROM producers WHERE producer_id = ?", (producer_id,)
++        ).fetchone()
++        if existing is not None:
++            conn.execute(
++                "UPDATE producers SET epoch = epoch + 1, last_seq = -1, updated_at_utc = ? WHERE producer_id = ?",
++                (as_of_norm, producer_id),
++            )
++        else:
++            conn.execute(
++                "INSERT INTO producers (producer_id, epoch, last_seq, updated_at_utc) VALUES (?, 1, -1, ?)",
++                (producer_id, as_of_norm),
++            )
++        return get_producer(conn, producer_id)
+ 
+ 
+ def publish_transactional(
+@@ -27,8 +47,77 @@
+     is_tombstone=False,
+     headers=None,
+ ):
+-    raise NotImplementedError("Feature 3: publish_transactional not implemented in baseline")
++    if not is_strict_int(producer_epoch) or producer_epoch < 1:
++        raise ValueError(f"producer_epoch must be a strict int >= 1, got {producer_epoch!r}")
++    if not is_strict_int(seq_no) or seq_no < 0:
++        raise ValueError(f"seq_no must be a strict int >= 0, got {seq_no!r}")
++    as_of_norm = normalize_utc(as_of_utc)
++
++    with transaction(conn):
++        prow = conn.execute(
++            "SELECT epoch, last_seq FROM producers WHERE producer_id = ?", (producer_id,)
++        ).fetchone()
++        if prow is None:
++            raise ProducerFencedError(f"producer not registered: {producer_id}")
++        current_epoch = int(prow["epoch"])
++        if producer_epoch != current_epoch:
++            raise ProducerFencedError(
++                f"fenced epoch {producer_epoch} != current {current_epoch}"
++            )
++
++        last_seq = int(prow["last_seq"])
++        if seq_no <= last_seq:
++            existing = conn.execute(
++                """SELECT * FROM messages
++                   WHERE producer_id = ? AND producer_epoch = ? AND seq_no = ?""",
++                (producer_id, producer_epoch, seq_no),
++            ).fetchone()
++            if existing is not None:
++                return {**pub_sub._row_to_msg(existing), "idempotent_duplicate": True}
++            raise ValueError("stale sequence number with no matching record")
++
++        if seq_no != last_seq + 1:
++            raise ValueError(
++                f"out-of-order seq_no: expected {last_seq + 1}, got {seq_no}"
++            )
++
++        msg = pub_sub.publish_message(
++            conn,
++            topic,
++            partition_id,
++            msg_key,
++            payload,
++            headers=headers,
++            created_at_utc=as_of_norm,
++            is_tombstone=is_tombstone,
++            producer_id=producer_id,
++            producer_epoch=producer_epoch,
++            seq_no=seq_no,
++        )
++        conn.execute(
++            "UPDATE producers SET last_seq = ?, updated_at_utc = ? WHERE producer_id = ?",
++            (seq_no, as_of_norm, producer_id),
++        )
++        return {**msg, "idempotent_duplicate": False}
+ 
+ 
+ def commit_producer_batch(conn, producer_id, producer_epoch, records, as_of_utc):
+-    raise NotImplementedError("Feature 3: commit_producer_batch not implemented in baseline")
++    as_of_norm = normalize_utc(as_of_utc)
++    published = []
++    with transaction(conn):
++        for rec in records:
++            msg = publish_transactional(
++                conn,
++                rec["topic"],
++                rec["partition_id"],
++                producer_id,
++                producer_epoch,
++                rec["seq_no"],
++                rec.get("msg_key"),
++                rec["payload"],
++                as_of_norm,
++                is_tombstone=rec.get("is_tombstone", False),
++                headers=rec.get("headers"),
++            )
++            published.append(msg)
++    return published
+--- a/app/pub_sub.py
++++ b/app/pub_sub.py
+@@ -2,6 +2,8 @@
+ from datetime import datetime, timezone
+ import json
+ import uuid
++
++from .broker_db import is_strict_int, normalize_utc, transaction
+ 
+ V1_MESSAGE_KEYS = (
+     "msg_id",
+@@ -50,38 +52,48 @@
+     producer_epoch=None,
+     seq_no=None,
+ ):
+-    trow = conn.execute(
+-        "SELECT partition_count FROM topics WHERE topic = ?", (topic,)
+-    ).fetchone()
+-    if trow is None:
+-        raise ValueError(f"topic not found: {topic}")
+-    if not (0 <= partition_id < int(trow["partition_count"])):
+-        raise ValueError(f"invalid partition_id {partition_id} for topic {topic}")
+-    offset = get_partition_watermark(conn, topic, partition_id)
+-    msg_id = f"MSG-{uuid.uuid4().hex[:12].upper()}"
+-    ts = created_at_utc if created_at_utc is not None else datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+-    headers_json = json.dumps(headers or {}, sort_keys=True)
+-    conn.execute(
+-        """INSERT INTO messages (
+-            msg_id, topic, partition_id, offset, msg_key, payload, headers_json,
+-            is_tombstone, producer_id, producer_epoch, seq_no, status, created_at_utc
+-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published', ?)""",
+-        (
+-            msg_id,
+-            topic,
+-            partition_id,
+-            offset,
+-            msg_key,
+-            payload,
+-            headers_json,
+-            1 if is_tombstone else 0,
+-            producer_id,
+-            producer_epoch,
+-            seq_no,
+-            ts,
+-        ),
+-    )
+-    row = conn.execute("SELECT * FROM messages WHERE msg_id = ?", (msg_id,)).fetchone()
++    if headers is None:
++        headers_dict = {}
++    elif isinstance(headers, dict):
++        headers_dict = headers
++    else:
++        raise ValueError("headers must be a dict or None")
++    if created_at_utc is not None:
++        ts = normalize_utc(created_at_utc)
++    else:
++        ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
++    headers_json = json.dumps(headers_dict, sort_keys=True)
++    with transaction(conn):
++        trow = conn.execute(
++            "SELECT partition_count FROM topics WHERE topic = ?", (topic,)
++        ).fetchone()
++        if trow is None:
++            raise ValueError(f"topic not found: {topic}")
++        if not (is_strict_int(partition_id) and 0 <= partition_id < int(trow["partition_count"])):
++            raise ValueError(f"invalid partition_id {partition_id} for topic {topic}")
++        offset = get_partition_watermark(conn, topic, partition_id)
++        msg_id = f"MSG-{uuid.uuid4().hex[:12].upper()}"
++        conn.execute(
++            """INSERT INTO messages (
++                msg_id, topic, partition_id, offset, msg_key, payload, headers_json,
++                is_tombstone, producer_id, producer_epoch, seq_no, status, created_at_utc
++            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published', ?)""",
++            (
++                msg_id,
++                topic,
++                partition_id,
++                offset,
++                msg_key,
++                payload,
++                headers_json,
++                1 if is_tombstone else 0,
++                producer_id,
++                producer_epoch,
++                seq_no,
++                ts,
++            ),
++        )
++        row = conn.execute("SELECT * FROM messages WHERE msg_id = ?", (msg_id,)).fetchone()
+     return _row_to_msg(row)
+ 
+ 
+@@ -96,9 +108,10 @@
+ 
+ 
+ def ack_message(conn, msg_id):
+-    row = conn.execute("SELECT msg_id FROM messages WHERE msg_id = ?", (msg_id,)).fetchone()
+-    if row is None:
+-        raise ValueError(f"message not found: {msg_id}")
+-    conn.execute("UPDATE messages SET status = 'acked' WHERE msg_id = ?", (msg_id,))
+-    updated = conn.execute("SELECT * FROM messages WHERE msg_id = ?", (msg_id,)).fetchone()
++    with transaction(conn):
++        row = conn.execute("SELECT msg_id FROM messages WHERE msg_id = ?", (msg_id,)).fetchone()
++        if row is None:
++            raise ValueError(f"message not found: {msg_id}")
++        conn.execute("UPDATE messages SET status = 'acked' WHERE msg_id = ?", (msg_id,))
++        updated = conn.execute("SELECT * FROM messages WHERE msg_id = ?", (msg_id,)).fetchone()
+     return _row_to_msg(updated)
+--- a/app/retry_router.py
++++ b/app/retry_router.py
+@@ -1,8 +1,24 @@
+-"""Baseline stub for Feature 1: Delayed & exponential retry topics."""
++"""Feature 1: Delayed & exponential retry topics."""
++import json
++import uuid
++
++from . import dlq_replay, pub_sub
++from .broker_db import add_seconds_utc, is_strict_int, normalize_utc, transaction
+ 
+ 
+ def compute_backoff_seconds(attempt, base_delay_sec=30, max_delay_sec=3600):
+-    raise NotImplementedError("Feature 1: compute_backoff_seconds not implemented in baseline")
++    if not is_strict_int(attempt) or attempt < 1:
++        raise ValueError(f"attempt must be a strict int >= 1, got {attempt!r}")
++    if not is_strict_int(base_delay_sec) or base_delay_sec <= 0:
++        raise ValueError(f"base_delay_sec must be a strict int > 0, got {base_delay_sec!r}")
++    if not is_strict_int(max_delay_sec) or max_delay_sec < base_delay_sec:
++        raise ValueError(
++            f"max_delay_sec must be a strict int >= base_delay_sec ({base_delay_sec}), got {max_delay_sec!r}"
++        )
++    shift = attempt - 1
++    if shift >= max_delay_sec.bit_length():
++        return max_delay_sec
++    return min(max_delay_sec, base_delay_sec * (2 ** shift))
+ 
+ 
+ def schedule_retry(
+@@ -16,8 +32,103 @@
+     error_code="TRANSIENT",
+     error_reason="retry scheduled",
+ ):
+-    raise NotImplementedError("Feature 1: schedule_retry not implemented in baseline")
++    as_of_norm = normalize_utc(as_of_utc)
++    if not is_strict_int(attempt) or attempt < 1:
++        raise ValueError(f"attempt must be a strict int >= 1, got {attempt!r}")
++    if not is_strict_int(max_attempts) or max_attempts < 1:
++        raise ValueError(f"max_attempts must be a strict int >= 1, got {max_attempts!r}")
++
++    with transaction(conn):
++        msg = conn.execute("SELECT * FROM messages WHERE msg_id = ?", (msg_id,)).fetchone()
++        if msg is None:
++            raise ValueError(f"message not found: {msg_id}")
++
++        if attempt > max_attempts:
++            dlq = dlq_replay.send_to_dlq(conn, msg_id, error_code, error_reason, as_of_norm)
++            return {
++                "action": "dlq",
++                "msg_id": msg_id,
++                "dlq_id": dlq["dlq_id"],
++                "attempt": attempt,
++            }
++
++        delay_sec = compute_backoff_seconds(attempt, base_delay_sec, max_delay_sec)
++        visible_at_utc = add_seconds_utc(as_of_norm, delay_sec)
++        retry_id = f"RTY-{msg_id}-A{attempt}-{uuid.uuid4().hex[:8]}"
++        conn.execute(
++            """INSERT INTO delayed_retries (
++                retry_id, msg_id, topic, partition_id, attempt, visible_at_utc, status, dispatched_at_utc
++            ) VALUES (?, ?, ?, ?, ?, ?, 'pending', NULL)""",
++            (retry_id, msg_id, msg["topic"], msg["partition_id"], attempt, visible_at_utc),
++        )
++        conn.execute("UPDATE messages SET status = 'retry_scheduled' WHERE msg_id = ?", (msg_id,))
++        return {
++            "action": "retry",
++            "retry_id": retry_id,
++            "msg_id": msg_id,
++            "attempt": attempt,
++            "delay_sec": delay_sec,
++            "visible_at_utc": visible_at_utc,
++        }
+ 
+ 
+ def poll_due_retries(conn, topic, as_of_utc, limit=100):
+-    raise NotImplementedError("Feature 1: poll_due_retries not implemented in baseline")
++    as_of_norm = normalize_utc(as_of_utc)
++    if not is_strict_int(limit) or limit <= 0:
++        raise ValueError(f"limit must be a strict int > 0, got {limit!r}")
++
++    dispatched = []
++    with transaction(conn):
++        rows = conn.execute(
++            "SELECT * FROM delayed_retries WHERE topic = ? AND status = 'pending'",
++            (topic,),
++        ).fetchall()
++
++        due = []
++        for row in rows:
++            vis_norm = normalize_utc(row["visible_at_utc"])
++            if vis_norm <= as_of_norm:
++                due.append((vis_norm, row["retry_id"], row))
++        due.sort(key=lambda item: (item[0], item[1]))
++
++        for vis_norm, retry_id, row in due[:limit]:
++            conn.execute(
++                "UPDATE delayed_retries SET status = 'dispatched', dispatched_at_utc = ? WHERE retry_id = ?",
++                (as_of_norm, retry_id),
++            )
++            orig = conn.execute(
++                "SELECT msg_key, payload, headers_json FROM messages WHERE msg_id = ?",
++                (row["msg_id"],),
++            ).fetchone()
++            if orig is not None:
++                msg_key = orig["msg_key"]
++                payload = orig["payload"]
++                headers = dict(json.loads(orig["headers_json"] or "{}"))
++            else:
++                msg_key = None
++                payload = ""
++                headers = {}
++
++            attempt_num = int(row["attempt"])
++            headers["x-retry-attempt"] = attempt_num
++            headers["x-origin-msg-id"] = row["msg_id"]
++            new_msg = pub_sub.publish_message(
++                conn,
++                row["topic"],
++                row["partition_id"],
++                msg_key,
++                payload,
++                headers=headers,
++                created_at_utc=as_of_norm,
++            )
++            dispatched.append(
++                {
++                    "retry_id": retry_id,
++                    "origin_msg_id": row["msg_id"],
++                    "new_msg_id": new_msg["msg_id"],
++                    "offset": new_msg["offset"],
++                    "attempt": attempt_num,
++                    "visible_at_utc": vis_norm,
++                }
++            )
++    return dispatched

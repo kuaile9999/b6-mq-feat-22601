@@ -1,0 +1,48 @@
+{
+  "version": "1.0",
+  "task_id": "b6_mq_feat_22601",
+  "max_score": 100,
+  "dimensions": [
+    {
+      "id": "code_quality",
+      "label": "代码质量",
+      "weight": 40,
+      "criteria": [
+        {"id": "cq_retry", "points": 10, "tests": ["test_09", "test_10", "test_11", "test_12", "test_13", "test_14", "test_15", "test_16"]},
+        {"id": "cq_compaction", "points": 10, "tests": ["test_17", "test_18", "test_19", "test_20", "test_21", "test_22", "test_23", "test_24"]},
+        {"id": "cq_fencing", "points": 10, "tests": ["test_25", "test_26", "test_27", "test_28", "test_29", "test_30", "test_31", "test_32"]},
+        {"id": "cq_dlq", "points": 10, "tests": ["test_33", "test_34", "test_35", "test_36", "test_37", "test_38", "test_39", "test_40"]}
+      ]
+    },
+    {
+      "id": "test_quality",
+      "label": "测试质量",
+      "weight": 25,
+      "criteria": [
+        {"id": "tq_legacy", "points": 5, "tests": ["test_01", "test_02", "test_03", "test_04", "test_05", "test_06", "test_07", "test_08"]},
+        {"id": "tq_boundary_concurrency", "points": 10, "tests": ["test_12", "test_16", "test_18", "test_20", "test_30", "test_32"]},
+        {"id": "tq_e2e_integration", "points": 10, "tests": ["test_13", "test_36", "test_39", "test_40"]}
+      ]
+    },
+    {
+      "id": "modification_scope",
+      "label": "修改范围",
+      "weight": 20,
+      "criteria": [
+        {"id": "ms_seed_untouched", "points": 8, "check": "seed_data_unchanged"},
+        {"id": "ms_target_files_only", "points": 6, "check": "no_unexpected_files"},
+        {"id": "ms_v1_contracts", "points": 6, "check": "v1_contracts_intact"}
+      ]
+    },
+    {
+      "id": "code_standards",
+      "label": "代码规范",
+      "weight": 15,
+      "criteria": [
+        {"id": "cs_py311_ast", "points": 5, "check": "python_311_ast_ok"},
+        {"id": "cs_stdlib_only", "points": 5, "check": "stdlib_imports_only"},
+        {"id": "cs_no_secrets_no_bare_except", "points": 5, "check": "clean_hygiene"}
+      ]
+    }
+  ]
+}

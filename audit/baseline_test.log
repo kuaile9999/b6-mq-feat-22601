@@ -1,0 +1,522 @@
+test_01_list_topics_v1 (test_outputs.BrokerStreamTests.test_01_list_topics_v1) ... ok
+test_02_partition_watermark_v1 (test_outputs.BrokerStreamTests.test_02_partition_watermark_v1) ... ok
+test_03_publish_message_preserves_v1_keys (test_outputs.BrokerStreamTests.test_03_publish_message_preserves_v1_keys) ... ok
+test_04_consume_partition_ordered_v1 (test_outputs.BrokerStreamTests.test_04_consume_partition_ordered_v1) ... ok
+test_05_ack_message_v1 (test_outputs.BrokerStreamTests.test_05_ack_message_v1) ... ok
+test_06_list_dlq_v1_seed (test_outputs.BrokerStreamTests.test_06_list_dlq_v1_seed) ... ok
+test_07_get_producer_v1_seed (test_outputs.BrokerStreamTests.test_07_get_producer_v1_seed) ... ok
+test_08_publish_rejects_unknown_topic_or_partition (test_outputs.BrokerStreamTests.test_08_publish_rejects_unknown_topic_or_partition) ... ok
+test_09_compute_backoff_exponential_and_cap (test_outputs.BrokerStreamTests.test_09_compute_backoff_exponential_and_cap) ... ERROR
+test_10_normalize_utc_and_add_seconds_rejects_naive (test_outputs.BrokerStreamTests.test_10_normalize_utc_and_add_seconds_rejects_naive) ... FAIL
+test_11_schedule_retry_uses_utc_visibility (test_outputs.BrokerStreamTests.test_11_schedule_retry_uses_utc_visibility) ... ERROR
+test_12_poll_due_retries_respects_exact_utc_boundary (test_outputs.BrokerStreamTests.test_12_poll_due_retries_respects_exact_utc_boundary) ... ERROR
+test_13_schedule_retry_escalates_to_dlq_when_exceeding_max_attempts (test_outputs.BrokerStreamTests.test_13_schedule_retry_escalates_to_dlq_when_exceeding_max_attempts) ... ERROR
+test_14_poll_due_retries_preserves_headers_and_adds_lineage (test_outputs.BrokerStreamTests.test_14_poll_due_retries_preserves_headers_and_adds_lineage) ... ERROR
+test_15_poll_due_retries_never_dispatches_twice (test_outputs.BrokerStreamTests.test_15_poll_due_retries_never_dispatches_twice) ... ERROR
+test_16_concurrent_12_thread_poll_due_retries_zero_double_claim (test_outputs.BrokerStreamTests.test_16_concurrent_12_thread_poll_due_retries_zero_double_claim) ... ERROR
+test_17_compaction_keeps_latest_value_per_key_in_order (test_outputs.BrokerStreamTests.test_17_compaction_keeps_latest_value_per_key_in_order) ... ERROR
+test_18_compaction_purges_expired_tombstone_without_resurrecting_old_value (test_outputs.BrokerStreamTests.test_18_compaction_purges_expired_tombstone_without_resurrecting_old_value) ... ERROR
+test_19_compaction_always_preserves_keyless_records (test_outputs.BrokerStreamTests.test_19_compaction_always_preserves_keyless_records) ... ERROR
+test_20_compaction_protects_active_head_window (test_outputs.BrokerStreamTests.test_20_compaction_protects_active_head_window) ... ERROR
+test_21_compaction_is_idempotent_on_second_pass (test_outputs.BrokerStreamTests.test_21_compaction_is_idempotent_on_second_pass) ... ERROR
+test_22_compaction_isolates_partitions (test_outputs.BrokerStreamTests.test_22_compaction_isolates_partitions) ... ERROR
+test_23_compaction_records_run_audit_and_watermark (test_outputs.BrokerStreamTests.test_23_compaction_records_run_audit_and_watermark) ... ERROR
+test_24_compaction_handles_empty_partition_and_bad_window (test_outputs.BrokerStreamTests.test_24_compaction_handles_empty_partition_and_bad_window) ... ERROR
+test_25_register_producer_bumps_epoch_and_resets_seq (test_outputs.BrokerStreamTests.test_25_register_producer_bumps_epoch_and_resets_seq) ... ERROR
+test_26_stale_zombie_producer_epoch_rejected (test_outputs.BrokerStreamTests.test_26_stale_zombie_producer_epoch_rejected) ... ERROR
+test_27_unregistered_producer_fenced (test_outputs.BrokerStreamTests.test_27_unregistered_producer_fenced) ... ERROR
+test_28_idempotent_duplicate_seq_returns_existing_without_duplicating (test_outputs.BrokerStreamTests.test_28_idempotent_duplicate_seq_returns_existing_without_duplicating) ... ERROR
+test_29_out_of_order_sequence_gap_rejected (test_outputs.BrokerStreamTests.test_29_out_of_order_sequence_gap_rejected) ... ERROR
+test_30_concurrent_register_producer_yields_strictly_unique_epochs (test_outputs.BrokerStreamTests.test_30_concurrent_register_producer_yields_strictly_unique_epochs) ... Exception in thread Thread-4 (worker):
+Exception in thread Thread-5 (worker):
+Exception in thread Thread-2 (worker):
+Exception in thread Thread-1 (worker):
+Exception in thread Thread-3 (worker):
+Exception in thread Thread-7 (worker):
+Exception in thread Thread-8 (worker):
+Exception in thread Thread-6 (worker):
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "<HOST_PATH>", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<HOST_PATH>", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<PKG_ROOT>/tests/test_outputs.py", line 322, in worker
+    p = self.producer_fence.register_producer(tc, "PROD-RACE", "2026-06-05T00:00:00Z")
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 14, in register_producer
+    raise NotImplementedError("Feature 3: register_producer not implemented in baseline")
+Traceback (most recent call last):
+Traceback (most recent call last):
+NotImplementedError: Feature 3: register_producer not implemented in baseline
+  File "<HOST_PATH>", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "<HOST_PATH>", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<HOST_PATH>", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<HOST_PATH>", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<HOST_PATH>", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOST_PATH>", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<HOST_PATH>", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<HOST_PATH>", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOST_PATH>", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOST_PATH>", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOST_PATH>", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOST_PATH>", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<HOST_PATH>", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<PKG_ROOT>/tests/test_outputs.py", line 322, in worker
+    p = self.producer_fence.register_producer(tc, "PROD-RACE", "2026-06-05T00:00:00Z")
+  File "<PKG_ROOT>/tests/test_outputs.py", line 322, in worker
+    p = self.producer_fence.register_producer(tc, "PROD-RACE", "2026-06-05T00:00:00Z")
+  File "<PKG_ROOT>/tests/test_outputs.py", line 322, in worker
+    p = self.producer_fence.register_producer(tc, "PROD-RACE", "2026-06-05T00:00:00Z")
+  File "<HOST_PATH>", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<PKG_ROOT>/tests/test_outputs.py", line 322, in worker
+    p = self.producer_fence.register_producer(tc, "PROD-RACE", "2026-06-05T00:00:00Z")
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 14, in register_producer
+    raise NotImplementedError("Feature 3: register_producer not implemented in baseline")
+  File "<PKG_ROOT>/tests/test_outputs.py", line 322, in worker
+    p = self.producer_fence.register_producer(tc, "PROD-RACE", "2026-06-05T00:00:00Z")
+  File "<PKG_ROOT>/tests/test_outputs.py", line 322, in worker
+    p = self.producer_fence.register_producer(tc, "PROD-RACE", "2026-06-05T00:00:00Z")
+  File "<PKG_ROOT>/tests/test_outputs.py", line 322, in worker
+    p = self.producer_fence.register_producer(tc, "PROD-RACE", "2026-06-05T00:00:00Z")
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 14, in register_producer
+    raise NotImplementedError("Feature 3: register_producer not implemented in baseline")
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 14, in register_producer
+    raise NotImplementedError("Feature 3: register_producer not implemented in baseline")
+NotImplementedError: Feature 3: register_producer not implemented in baseline
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 14, in register_producer
+    raise NotImplementedError("Feature 3: register_producer not implemented in baseline")
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 14, in register_producer
+    raise NotImplementedError("Feature 3: register_producer not implemented in baseline")
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 14, in register_producer
+    raise NotImplementedError("Feature 3: register_producer not implemented in baseline")
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 14, in register_producer
+    raise NotImplementedError("Feature 3: register_producer not implemented in baseline")
+NotImplementedError: Feature 3: register_producer not implemented in baseline
+NotImplementedError: Feature 3: register_producer not implemented in baseline
+NotImplementedError: Feature 3: register_producer not implemented in baseline
+NotImplementedError: Feature 3: register_producer not implemented in baseline
+NotImplementedError: Feature 3: register_producer not implemented in baseline
+NotImplementedError: Feature 3: register_producer not implemented in baseline
+FAIL
+test_31_commit_producer_batch_atomic_success (test_outputs.BrokerStreamTests.test_31_commit_producer_batch_atomic_success) ... ERROR
+test_32_commit_producer_batch_mid_failure_rolls_back_all (test_outputs.BrokerStreamTests.test_32_commit_producer_batch_mid_failure_rolls_back_all) ... ERROR
+test_33_send_to_dlq_preserves_original_headers (test_outputs.BrokerStreamTests.test_33_send_to_dlq_preserves_original_headers) ... ERROR
+test_34_replay_dlq_filters_by_topic (test_outputs.BrokerStreamTests.test_34_replay_dlq_filters_by_topic) ... ERROR
+test_35_replay_dlq_filters_by_error_code (test_outputs.BrokerStreamTests.test_35_replay_dlq_filters_by_error_code) ... ERROR
+test_36_replay_dlq_idempotent_replay_key_no_duplicate_publish (test_outputs.BrokerStreamTests.test_36_replay_dlq_idempotent_replay_key_no_duplicate_publish) ... ERROR
+test_37_replayed_dlq_entry_never_replayed_twice_without_key (test_outputs.BrokerStreamTests.test_37_replayed_dlq_entry_never_replayed_twice_without_key) ... ERROR
+test_38_replay_dlq_preserves_original_headers_with_lineage (test_outputs.BrokerStreamTests.test_38_replay_dlq_preserves_original_headers_with_lineage) ... ERROR
+test_39_v1_pubsub_parity_after_all_four_features (test_outputs.BrokerStreamTests.test_39_v1_pubsub_parity_after_all_four_features) ... ERROR
+test_40_end_to_end_four_feature_coupled_workflow (test_outputs.BrokerStreamTests.test_40_end_to_end_four_feature_coupled_workflow) ... ERROR
+
+======================================================================
+ERROR: test_09_compute_backoff_exponential_and_cap (test_outputs.BrokerStreamTests.test_09_compute_backoff_exponential_and_cap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 114, in test_09_compute_backoff_exponential_and_cap
+    self.assertEqual(self.retry_router.compute_backoff_seconds(1, 30, 300), 30)
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "<PKG_ROOT>/environment/app/retry_router.py", line 5, in compute_backoff_seconds
+    raise NotImplementedError("Feature 1: compute_backoff_seconds not implemented in baseline")
+NotImplementedError: Feature 1: compute_backoff_seconds not implemented in baseline
+
+======================================================================
+ERROR: test_11_schedule_retry_uses_utc_visibility (test_outputs.BrokerStreamTests.test_11_schedule_retry_uses_utc_visibility)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 131, in test_11_schedule_retry_uses_utc_visibility
+    res = self.retry_router.schedule_retry(
+        self.conn, "MSG-001", 2, "2026-06-05T08:00:00+08:00", base_delay_sec=30, max_delay_sec=300
+    )
+  File "<PKG_ROOT>/environment/app/retry_router.py", line 19, in schedule_retry
+    raise NotImplementedError("Feature 1: schedule_retry not implemented in baseline")
+NotImplementedError: Feature 1: schedule_retry not implemented in baseline
+
+======================================================================
+ERROR: test_12_poll_due_retries_respects_exact_utc_boundary (test_outputs.BrokerStreamTests.test_12_poll_due_retries_respects_exact_utc_boundary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 140, in test_12_poll_due_retries_respects_exact_utc_boundary
+    early = self.retry_router.poll_due_retries(self.conn, "orders.events", "2026-06-04T23:59:59Z")
+  File "<PKG_ROOT>/environment/app/retry_router.py", line 23, in poll_due_retries
+    raise NotImplementedError("Feature 1: poll_due_retries not implemented in baseline")
+NotImplementedError: Feature 1: poll_due_retries not implemented in baseline
+
+======================================================================
+ERROR: test_13_schedule_retry_escalates_to_dlq_when_exceeding_max_attempts (test_outputs.BrokerStreamTests.test_13_schedule_retry_escalates_to_dlq_when_exceeding_max_attempts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 146, in test_13_schedule_retry_escalates_to_dlq_when_exceeding_max_attempts
+    res = self.retry_router.schedule_retry(
+        self.conn, "MSG-001", 4, "2026-06-05T00:00:00Z", max_attempts=3,
+        error_code="EXHAUSTED", error_reason="too many retries"
+    )
+  File "<PKG_ROOT>/environment/app/retry_router.py", line 19, in schedule_retry
+    raise NotImplementedError("Feature 1: schedule_retry not implemented in baseline")
+NotImplementedError: Feature 1: schedule_retry not implemented in baseline
+
+======================================================================
+ERROR: test_14_poll_due_retries_preserves_headers_and_adds_lineage (test_outputs.BrokerStreamTests.test_14_poll_due_retries_preserves_headers_and_adds_lineage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 158, in test_14_poll_due_retries_preserves_headers_and_adds_lineage
+    dispatched = self.retry_router.poll_due_retries(self.conn, "orders.events", "2026-06-05T00:00:00Z")
+  File "<PKG_ROOT>/environment/app/retry_router.py", line 23, in poll_due_retries
+    raise NotImplementedError("Feature 1: poll_due_retries not implemented in baseline")
+NotImplementedError: Feature 1: poll_due_retries not implemented in baseline
+
+======================================================================
+ERROR: test_15_poll_due_retries_never_dispatches_twice (test_outputs.BrokerStreamTests.test_15_poll_due_retries_never_dispatches_twice)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 168, in test_15_poll_due_retries_never_dispatches_twice
+    first = self.retry_router.poll_due_retries(self.conn, "orders.events", "2026-06-05T00:00:00Z")
+  File "<PKG_ROOT>/environment/app/retry_router.py", line 23, in poll_due_retries
+    raise NotImplementedError("Feature 1: poll_due_retries not implemented in baseline")
+NotImplementedError: Feature 1: poll_due_retries not implemented in baseline
+
+======================================================================
+ERROR: test_16_concurrent_12_thread_poll_due_retries_zero_double_claim (test_outputs.BrokerStreamTests.test_16_concurrent_12_thread_poll_due_retries_zero_double_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 176, in test_16_concurrent_12_thread_poll_due_retries_zero_double_claim
+    self.retry_router.schedule_retry(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.conn, m["msg_id"], 1, "2026-06-05T00:00:00Z", base_delay_sec=10, max_delay_sec=10
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<PKG_ROOT>/environment/app/retry_router.py", line 19, in schedule_retry
+    raise NotImplementedError("Feature 1: schedule_retry not implemented in baseline")
+NotImplementedError: Feature 1: schedule_retry not implemented in baseline
+
+======================================================================
+ERROR: test_17_compaction_keeps_latest_value_per_key_in_order (test_outputs.BrokerStreamTests.test_17_compaction_keeps_latest_value_per_key_in_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 202, in test_17_compaction_keeps_latest_value_per_key_in_order
+    res = self.compaction_log.compact_partition(self.conn, "payments.state", 0)
+  File "<PKG_ROOT>/environment/app/compaction_log.py", line 12, in compact_partition
+    raise NotImplementedError("Feature 2: compact_partition not implemented in baseline")
+NotImplementedError: Feature 2: compact_partition not implemented in baseline
+
+======================================================================
+ERROR: test_18_compaction_purges_expired_tombstone_without_resurrecting_old_value (test_outputs.BrokerStreamTests.test_18_compaction_purges_expired_tombstone_without_resurrecting_old_value)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 212, in test_18_compaction_purges_expired_tombstone_without_resurrecting_old_value
+    res = self.compaction_log.compact_partition(
+        self.conn, "payments.state", 0, tombstone_retention_before_utc="2026-05-01T00:00:00Z"
+    )
+  File "<PKG_ROOT>/environment/app/compaction_log.py", line 12, in compact_partition
+    raise NotImplementedError("Feature 2: compact_partition not implemented in baseline")
+NotImplementedError: Feature 2: compact_partition not implemented in baseline
+
+======================================================================
+ERROR: test_19_compaction_always_preserves_keyless_records (test_outputs.BrokerStreamTests.test_19_compaction_always_preserves_keyless_records)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 223, in test_19_compaction_always_preserves_keyless_records
+    self.compaction_log.compact_partition(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.conn, "payments.state", 0, tombstone_retention_before_utc="2026-06-01T00:00:00Z"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<PKG_ROOT>/environment/app/compaction_log.py", line 12, in compact_partition
+    raise NotImplementedError("Feature 2: compact_partition not implemented in baseline")
+NotImplementedError: Feature 2: compact_partition not implemented in baseline
+
+======================================================================
+ERROR: test_20_compaction_protects_active_head_window (test_outputs.BrokerStreamTests.test_20_compaction_protects_active_head_window)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 234, in test_20_compaction_protects_active_head_window
+    self.compaction_log.compact_partition(self.conn, "payments.state", 0, active_head_window=2)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<PKG_ROOT>/environment/app/compaction_log.py", line 12, in compact_partition
+    raise NotImplementedError("Feature 2: compact_partition not implemented in baseline")
+NotImplementedError: Feature 2: compact_partition not implemented in baseline
+
+======================================================================
+ERROR: test_21_compaction_is_idempotent_on_second_pass (test_outputs.BrokerStreamTests.test_21_compaction_is_idempotent_on_second_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 241, in test_21_compaction_is_idempotent_on_second_pass
+    self.compaction_log.compact_partition(self.conn, "payments.state", 0)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<PKG_ROOT>/environment/app/compaction_log.py", line 12, in compact_partition
+    raise NotImplementedError("Feature 2: compact_partition not implemented in baseline")
+NotImplementedError: Feature 2: compact_partition not implemented in baseline
+
+======================================================================
+ERROR: test_22_compaction_isolates_partitions (test_outputs.BrokerStreamTests.test_22_compaction_isolates_partitions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 250, in test_22_compaction_isolates_partitions
+    self.compaction_log.compact_partition(self.conn, "payments.state", 0)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<PKG_ROOT>/environment/app/compaction_log.py", line 12, in compact_partition
+    raise NotImplementedError("Feature 2: compact_partition not implemented in baseline")
+NotImplementedError: Feature 2: compact_partition not implemented in baseline
+
+======================================================================
+ERROR: test_23_compaction_records_run_audit_and_watermark (test_outputs.BrokerStreamTests.test_23_compaction_records_run_audit_and_watermark)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 255, in test_23_compaction_records_run_audit_and_watermark
+    res = self.compaction_log.compact_partition(self.conn, "payments.state", 0)
+  File "<PKG_ROOT>/environment/app/compaction_log.py", line 12, in compact_partition
+    raise NotImplementedError("Feature 2: compact_partition not implemented in baseline")
+NotImplementedError: Feature 2: compact_partition not implemented in baseline
+
+======================================================================
+ERROR: test_24_compaction_handles_empty_partition_and_bad_window (test_outputs.BrokerStreamTests.test_24_compaction_handles_empty_partition_and_bad_window)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 262, in test_24_compaction_handles_empty_partition_and_bad_window
+    res = self.compaction_log.compact_partition(self.conn, "alerts.audit", 0)
+  File "<PKG_ROOT>/environment/app/compaction_log.py", line 12, in compact_partition
+    raise NotImplementedError("Feature 2: compact_partition not implemented in baseline")
+NotImplementedError: Feature 2: compact_partition not implemented in baseline
+
+======================================================================
+ERROR: test_25_register_producer_bumps_epoch_and_resets_seq (test_outputs.BrokerStreamTests.test_25_register_producer_bumps_epoch_and_resets_seq)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 270, in test_25_register_producer_bumps_epoch_and_resets_seq
+    p1 = self.producer_fence.register_producer(self.conn, "PROD-NEW", "2026-06-05T00:00:00Z")
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 14, in register_producer
+    raise NotImplementedError("Feature 3: register_producer not implemented in baseline")
+NotImplementedError: Feature 3: register_producer not implemented in baseline
+
+======================================================================
+ERROR: test_26_stale_zombie_producer_epoch_rejected (test_outputs.BrokerStreamTests.test_26_stale_zombie_producer_epoch_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 280, in test_26_stale_zombie_producer_epoch_rejected
+    self.producer_fence.publish_transactional(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.conn, "inventory.updates", 0, "PROD-A", 1, 0, "sku-A", '{"qty":999}', "2026-06-05T00:00:00Z"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 30, in publish_transactional
+    raise NotImplementedError("Feature 3: publish_transactional not implemented in baseline")
+NotImplementedError: Feature 3: publish_transactional not implemented in baseline
+
+======================================================================
+ERROR: test_27_unregistered_producer_fenced (test_outputs.BrokerStreamTests.test_27_unregistered_producer_fenced)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 291, in test_27_unregistered_producer_fenced
+    self.producer_fence.publish_transactional(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.conn, "alerts.audit", 0, "PROD-GHOST", 1, 0, "k", "v", "2026-06-05T00:00:00Z"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 30, in publish_transactional
+    raise NotImplementedError("Feature 3: publish_transactional not implemented in baseline")
+NotImplementedError: Feature 3: publish_transactional not implemented in baseline
+
+======================================================================
+ERROR: test_28_idempotent_duplicate_seq_returns_existing_without_duplicating (test_outputs.BrokerStreamTests.test_28_idempotent_duplicate_seq_returns_existing_without_duplicating)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 296, in test_28_idempotent_duplicate_seq_returns_existing_without_duplicating
+    first = self.producer_fence.publish_transactional(
+        self.conn, "inventory.updates", 0, "PROD-A", 2, 2, "sku-B", '{"qty":5}', "2026-06-05T00:00:00Z"
+    )
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 30, in publish_transactional
+    raise NotImplementedError("Feature 3: publish_transactional not implemented in baseline")
+NotImplementedError: Feature 3: publish_transactional not implemented in baseline
+
+======================================================================
+ERROR: test_29_out_of_order_sequence_gap_rejected (test_outputs.BrokerStreamTests.test_29_out_of_order_sequence_gap_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 309, in test_29_out_of_order_sequence_gap_rejected
+    self.producer_fence.publish_transactional(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.conn, "inventory.updates", 0, "PROD-A", 2, 5, "sku-C", '{"qty":1}', "2026-06-05T00:00:00Z"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 30, in publish_transactional
+    raise NotImplementedError("Feature 3: publish_transactional not implemented in baseline")
+NotImplementedError: Feature 3: publish_transactional not implemented in baseline
+
+======================================================================
+ERROR: test_31_commit_producer_batch_atomic_success (test_outputs.BrokerStreamTests.test_31_commit_producer_batch_atomic_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 338, in test_31_commit_producer_batch_atomic_success
+    out = self.producer_fence.commit_producer_batch(self.conn, "PROD-B", 1, records, "2026-06-05T00:00:00Z")
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 34, in commit_producer_batch
+    raise NotImplementedError("Feature 3: commit_producer_batch not implemented in baseline")
+NotImplementedError: Feature 3: commit_producer_batch not implemented in baseline
+
+======================================================================
+ERROR: test_32_commit_producer_batch_mid_failure_rolls_back_all (test_outputs.BrokerStreamTests.test_32_commit_producer_batch_mid_failure_rolls_back_all)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 349, in test_32_commit_producer_batch_mid_failure_rolls_back_all
+    self.producer_fence.commit_producer_batch(self.conn, "PROD-B", 1, records, "2026-06-05T00:00:00Z")
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 34, in commit_producer_batch
+    raise NotImplementedError("Feature 3: commit_producer_batch not implemented in baseline")
+NotImplementedError: Feature 3: commit_producer_batch not implemented in baseline
+
+======================================================================
+ERROR: test_33_send_to_dlq_preserves_original_headers (test_outputs.BrokerStreamTests.test_33_send_to_dlq_preserves_original_headers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 355, in test_33_send_to_dlq_preserves_original_headers
+    dlq = self.dlq_replay.send_to_dlq(self.conn, "MSG-003", "VAL_ERR", "bad json", "2026-06-05T00:00:00Z")
+  File "<PKG_ROOT>/environment/app/dlq_replay.py", line 29, in send_to_dlq
+    raise NotImplementedError("Feature 4: send_to_dlq not implemented in baseline")
+NotImplementedError: Feature 4: send_to_dlq not implemented in baseline
+
+======================================================================
+ERROR: test_34_replay_dlq_filters_by_topic (test_outputs.BrokerStreamTests.test_34_replay_dlq_filters_by_topic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 361, in test_34_replay_dlq_filters_by_topic
+    res = self.dlq_replay.replay_dlq(self.conn, topic="payments.state", as_of_utc="2026-06-05T00:00:00Z")
+  File "<PKG_ROOT>/environment/app/dlq_replay.py", line 40, in replay_dlq
+    raise NotImplementedError("Feature 4: replay_dlq not implemented in baseline")
+NotImplementedError: Feature 4: replay_dlq not implemented in baseline
+
+======================================================================
+ERROR: test_35_replay_dlq_filters_by_error_code (test_outputs.BrokerStreamTests.test_35_replay_dlq_filters_by_error_code)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 367, in test_35_replay_dlq_filters_by_error_code
+    res = self.dlq_replay.replay_dlq(self.conn, error_code="TIMEOUT", as_of_utc="2026-06-05T00:00:00Z")
+  File "<PKG_ROOT>/environment/app/dlq_replay.py", line 40, in replay_dlq
+    raise NotImplementedError("Feature 4: replay_dlq not implemented in baseline")
+NotImplementedError: Feature 4: replay_dlq not implemented in baseline
+
+======================================================================
+ERROR: test_36_replay_dlq_idempotent_replay_key_no_duplicate_publish (test_outputs.BrokerStreamTests.test_36_replay_dlq_idempotent_replay_key_no_duplicate_publish)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 373, in test_36_replay_dlq_idempotent_replay_key_no_duplicate_publish
+    r1 = self.dlq_replay.replay_dlq(
+        self.conn, topic="orders.events", error_code="SCHEMA_ERR",
+        replay_key="REP-2026-001", as_of_utc="2026-06-05T00:00:00Z"
+    )
+  File "<PKG_ROOT>/environment/app/dlq_replay.py", line 40, in replay_dlq
+    raise NotImplementedError("Feature 4: replay_dlq not implemented in baseline")
+NotImplementedError: Feature 4: replay_dlq not implemented in baseline
+
+======================================================================
+ERROR: test_37_replayed_dlq_entry_never_replayed_twice_without_key (test_outputs.BrokerStreamTests.test_37_replayed_dlq_entry_never_replayed_twice_without_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 388, in test_37_replayed_dlq_entry_never_replayed_twice_without_key
+    r1 = self.dlq_replay.replay_dlq(self.conn, topic="orders.events", error_code="SCHEMA_ERR")
+  File "<PKG_ROOT>/environment/app/dlq_replay.py", line 40, in replay_dlq
+    raise NotImplementedError("Feature 4: replay_dlq not implemented in baseline")
+NotImplementedError: Feature 4: replay_dlq not implemented in baseline
+
+======================================================================
+ERROR: test_38_replay_dlq_preserves_original_headers_with_lineage (test_outputs.BrokerStreamTests.test_38_replay_dlq_preserves_original_headers_with_lineage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 394, in test_38_replay_dlq_preserves_original_headers_with_lineage
+    r1 = self.dlq_replay.replay_dlq(self.conn, topic="orders.events", error_code="SCHEMA_ERR")
+  File "<PKG_ROOT>/environment/app/dlq_replay.py", line 40, in replay_dlq
+    raise NotImplementedError("Feature 4: replay_dlq not implemented in baseline")
+NotImplementedError: Feature 4: replay_dlq not implemented in baseline
+
+======================================================================
+ERROR: test_39_v1_pubsub_parity_after_all_four_features (test_outputs.BrokerStreamTests.test_39_v1_pubsub_parity_after_all_four_features)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 404, in test_39_v1_pubsub_parity_after_all_four_features
+    self.retry_router.poll_due_retries(self.conn, "orders.events", "2026-06-05T00:00:00Z")
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<PKG_ROOT>/environment/app/retry_router.py", line 23, in poll_due_retries
+    raise NotImplementedError("Feature 1: poll_due_retries not implemented in baseline")
+NotImplementedError: Feature 1: poll_due_retries not implemented in baseline
+
+======================================================================
+ERROR: test_40_end_to_end_four_feature_coupled_workflow (test_outputs.BrokerStreamTests.test_40_end_to_end_four_feature_coupled_workflow)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 418, in test_40_end_to_end_four_feature_coupled_workflow
+    p = self.producer_fence.register_producer(self.conn, "PROD-A", "2026-06-05T00:00:00Z")
+  File "<PKG_ROOT>/environment/app/producer_fence.py", line 14, in register_producer
+    raise NotImplementedError("Feature 3: register_producer not implemented in baseline")
+NotImplementedError: Feature 3: register_producer not implemented in baseline
+
+======================================================================
+FAIL: test_10_normalize_utc_and_add_seconds_rejects_naive (test_outputs.BrokerStreamTests.test_10_normalize_utc_and_add_seconds_rejects_naive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 124, in test_10_normalize_utc_and_add_seconds_rejects_naive
+    self.assertEqual(self.db.normalize_utc("2026-06-05T08:00:00+08:00"), "2026-06-05T00:00:00Z")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '2026-06-05T08:00:00+08:00' != '2026-06-05T00:00:00Z'
+- 2026-06-05T08:00:00+08:00
+?             ^      ^^^^^^
++ 2026-06-05T00:00:00Z
+?             ^      ^
+
+
+======================================================================
+FAIL: test_30_concurrent_register_producer_yields_strictly_unique_epochs (test_outputs.BrokerStreamTests.test_30_concurrent_register_producer_yields_strictly_unique_epochs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<PKG_ROOT>/tests/test_outputs.py", line 331, in test_30_concurrent_register_producer_yields_strictly_unique_epochs
+    self.assertEqual(sorted(epochs), list(range(1, 9)))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [1, 2, 3, 4, 5, 6, 7, 8]
+
+Second list contains 8 additional elements.
+First extra element 0:
+1
+
+- []
++ [1, 2, 3, 4, 5, 6, 7, 8]
+
+----------------------------------------------------------------------
+Ran 40 tests in 0.725s
+
+FAILED (failures=2, errors=30)
